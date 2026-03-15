@@ -1,0 +1,13 @@
+{
+  "name": "word-rain-ultimate-v2",
+  "version": "2.1.0",
+  "description": "Word Rain Ultimate v2 classroom game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  }
+}

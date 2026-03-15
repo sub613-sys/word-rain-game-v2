@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Word Rain Teacher</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+body{background:#ffeef6;font-family:sans-serif;text-align:center}
+#game{position:relative;height:500px;border:2px solid #ff7fb0;margin:20px}
+.word{position:absolute;font-size:20px;font-weight:bold;background:white;padding:4px 10px;border-radius:20px}
+</style>
+</head>
+
+<body>
+
+<h1>💖 Word Rain</h1>
+
+<button onclick="start()">게임 시작</button>
+<button onclick="stop()">게임 중단</button>
+
+<div id="game"></div>
+
+<h3>🏆 랭킹</h3>
+<div id="rank"></div>
+
+<audio id="bgm" loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_8f6c7f8b6b.mp3">
+</audio>
+
+<script>
+const socket = io();
+const game = document.getElementById("game");
+
+function start(){
+ document.getElementById("bgm").play();
+ socket.emit("startGame");
+}
+
+function stop(){
+ socket.emit("stopGame");
+}
+
+socket.on("spawnWord",(w)=>{
+ const el=document.createElement("div");
+ el.className="word";
+ el.innerText=w.word;
+ el.style.left=w.x+"%";
+ game.appendChild(el);
+
+ let y=0;
+ function fall(){
+  y+=w.speed*5;
+  el.style.top=y+"px";
+  if(y<450) requestAnimationFrame(fall);
+ }
+ fall();
+});
+
+socket.on("wordSolved",(d)=>{
+ document.querySelectorAll(".word").forEach(e=>{
+   if(e.innerText===d.word) e.remove();
+ });
+});
+
+socket.on("players",(p)=>{
+ document.getElementById("rank").innerHTML=
+ p.map((x,i)=>`${i+1}. ${x.name} ${x.score}`).join("<br>");
+});
+
+</script>
+
+</body>
+</html>
